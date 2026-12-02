@@ -432,7 +432,7 @@ table.simple td.num, table.simple th.num { text-align: right; }
         </table>
 
         <h3>Titles</h3>
-        <p>These titles come from the earlier version of this app.</p>
+        <p>Titles from the score sheet in the book.</p>
         <table class="simple">
             <tr><th>Score</th><th>Title</th></tr>
             <tr><td>55 or more</td><td>Farmer</td></tr>
@@ -526,15 +526,11 @@ const ANIMAL_LAYOUT = {
 // Bucket squares per row: [column for an even roll, column for an odd roll]
 const BUCKET_E_O_LOCATIONS = [[1, 4], [0, 3], [2, 4], [1, 3], [0, 5], [1, 3], [2, 5]];
 
-function rotate180(shape) {
-    return shape.map(([[r1, c1], [r2, c2]]) => [[-r1, -c1], [-r2, -c2]]);
-}
-
 // FENCE_CHART[parity][dieValue][variant] -> list of segments [[r1,c1],[r2,c2]] relative to the anchor post (0,0).
 // The chart has 12 columns (1A, 1B ... 6A, 6B); each column has an Odd piece and an Even piece.
 const FENCE_CHART = {
     Odd: {
-        1: { A: [[[0, 0], [1, 0]]], B: rotate180([[[0, 0], [0, 1]]]) },
+        1: { A: [[[0, 0], [1, 0]]], B: [[[0, 0], [1, 0]]] },
         2: { A: [[[0, 0], [1, 0]], [[1, 0], [2, 0]]], B: [[[0, 0], [1, 0]], [[1, 0], [2, 0]]] },
         3: { A: [[[0, 0], [0, 1]], [[0, 0], [-1, 0]]], B: [[[0, 0], [0, -1]], [[0, 0], [-1, 0]]] },
         4: { A: [[[0, 0], [0, 1]], [[0, 1], [-1, 1]], [[0, 1], [1, 1]]], B: [[[0, 0], [0, -1]], [[0, -1], [-1, -1]], [[0, -1], [1, -1]]] },
@@ -542,7 +538,7 @@ const FENCE_CHART = {
         6: { A: [[[0, 0], [1, 0]], [[1, 0], [2, 0]], [[2, 0], [2, -1]]], B: [[[0, 0], [1, 0]], [[1, 0], [2, 0]], [[2, 0], [2, 1]]] },
     },
     Even: {
-        1: { A: [[[0, 0], [0, 1]]], B: rotate180([[[0, 0], [1, 0]]]) },
+        1: { A: [[[0, 0], [0, 1]]], B: [[[0, 0], [0, 1]]] },
         2: { A: [[[0, 0], [0, 1]], [[0, 1], [0, 2]]], B: [[[0, 0], [0, 1]], [[0, 1], [0, 2]]] },
         3: { A: [[[0, 0], [0, 1]], [[0, 0], [1, 0]]], B: [[[0, 0], [0, -1]], [[0, 0], [1, 0]]] },
         4: { A: [[[0, 0], [1, 0]], [[1, 0], [1, -1]], [[1, 0], [1, 1]]], B: [[[0, 0], [-1, 0]], [[-1, 0], [-1, -1]], [[-1, 0], [-1, 1]]] },
@@ -1185,6 +1181,19 @@ function drawBoard() {
         const [r, c] = pos.split(',').map(Number);
         ctx.fillText(ANIMALS[ANIMAL_LAYOUT[pos]].e, X(c) + s / 2, Y(r) + s / 2 + s * 0.03);
     }
+
+    // E and O marks on the bucket squares that did not get a bucket, as on the printed sheet
+    ctx.fillStyle = 'rgba(60, 70, 40, .45)';
+    ctx.font = `700 ${s * 0.18}px system-ui, sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    BUCKET_E_O_LOCATIONS.forEach(([e, o], r) => {
+        for (const [c, mark] of [[e, 'E'], [o, 'O']]) {
+            if (game.buckets[r][1] !== c) ctx.fillText(mark, X(c + 1) - s * 0.07, Y(r + 1) - s * 0.04);
+        }
+    });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
 
     // Buckets
     game.buckets.forEach(([r, c], i) => drawBucket(X(c) + s / 2, Y(r) + s / 2, s, i + 1));
