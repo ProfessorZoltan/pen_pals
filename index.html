@@ -723,11 +723,6 @@ function autoSelect() {
     game.selectedSrc = game.selected ? 'roll' : null;
 }
 
-function anyLegalMove() {
-    const fs = fenceState();
-    return selectable().some(k => validAnchors(k, fs).length);
-}
-
 function placeAt(anchor) {
     const key = game.selected;
     if (!key || game.phase !== 'play') return;
@@ -759,12 +754,6 @@ function placeAt(anchor) {
             openElim();
         }
     }
-}
-
-function passTurn() {
-    pushHistory();
-    toast('No piece fits on the board. Turn passed.', 'warn');
-    advanceTurn();
 }
 
 function advanceTurn() {
@@ -1061,11 +1050,6 @@ function renderActionBar() {
     if (game.phase === 'eliminate') {
         status.innerHTML = `Cross off an unused column<small>This finishes turn ${game.turn}.</small>`;
         main.textContent = 'Choose'; main.disabled = false; main.dataset.mode = 'elim';
-        return;
-    }
-    if (!anyLegalMove()) {
-        status.innerHTML = `No piece fits on the board<small>You must pass this turn.</small>`;
-        main.textContent = 'Pass turn'; main.disabled = false; main.dataset.mode = 'pass';
         return;
     }
     main.textContent = 'Place fence'; main.dataset.mode = 'place';
@@ -1376,7 +1360,6 @@ document.addEventListener('click', e => {
 $('#mainBtn').addEventListener('click', () => {
     const mode = $('#mainBtn').dataset.mode;
     if (mode === 'place' && ui.pending) placeAt(ui.pending);
-    else if (mode === 'pass') passTurn();
     else if (mode === 'elim') openElim();
     else if (mode === 'results') openResults();
 });
