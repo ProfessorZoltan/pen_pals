@@ -200,14 +200,17 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 #chartCard[open] summary::after { content: "Hide"; }
 .chart-note { font-size: .8rem; color: var(--muted); margin: 8px 0; }
 .chart {
-    display: grid; grid-template-columns: 36px repeat(4, minmax(0, 1fr)); gap: 5px; align-items: stretch;
+    display: grid; grid-template-columns: 38px repeat(6, minmax(0, 1fr)); gap: 4px; align-items: stretch;
 }
-.chart .ch { text-align: center; font-size: .78rem; font-weight: 700; color: var(--muted); padding: 2px 0; }
-.chart .span2 { grid-column: span 2; background: #f3ecdc; border-radius: 6px; color: var(--ink); }
-.chart .rl { display: flex; align-items: center; justify-content: center; border-radius: 8px; }
-.chart .rl.hot { background: var(--amber-l); }
+.chart .rlab { display: flex; align-items: center; font-size: .72rem; font-weight: 700; color: var(--muted); }
+.chart .ch {
+    display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 0 2px; margin-top: 6px;
+    border-radius: 8px; font-size: .72rem; font-weight: 700; color: var(--muted);
+}
+.chart .ch.hot { background: var(--amber-l); color: var(--ink); }
+.chart .ch.gone span { text-decoration: line-through; }
 .cell {
-    position: relative; padding: 2px; border-radius: 9px; border: 1.5px solid var(--line); background: #fff; min-height: 54px;
+    position: relative; padding: 2px; border-radius: 9px; border: 1.5px solid var(--line); background: #fff; min-height: 44px;
     display: flex; align-items: center; justify-content: center;
 }
 .cell svg { width: 100%; max-width: 58px; aspect-ratio: 1; display: block; }
@@ -360,13 +363,13 @@ table.simple td.num, table.simple th.num { text-align: right; }
 
     <details class="card" id="chartCard">
         <summary>Fence chart</summary>
-        <p class="chart-note">Each row is a die value. One die picks the row; the other die's odd or even value picks the Odd or Even side. Number 1 is column 1 on the printed chart.</p>
+        <p class="chart-note">One die picks a column number. The other die picks the Odd or Even row. Each number has two columns, A and B.</p>
         <div class="chart" id="chart"></div>
         <div class="chart-key">
             <span><i class="sw" style="border-color:#9cc98d"></i>Matches your roll</span>
-            <span><i class="sw" style="border-color:#a9c6e6"></i>Alternate</span>
-            <span><i class="sw" style="border-color:#6f6656;background:#f3efe6"></i>Used</span>
-            <span><i class="sw" style="border-color:var(--red);background:var(--red-l)"></i>Crossed off</span>
+            <span><i class="sw" style="border-color:#a9c6e6"></i>Special rule</span>
+            <span><i class="sw" style="border-color:#6f6656;background:#f3efe6"></i>Used column</span>
+            <span><i class="sw" style="border-color:var(--red);background:var(--red-l)"></i>Crossed off by special rule</span>
         </div>
     </details>
 </main>
@@ -387,40 +390,49 @@ table.simple td.num, table.simple th.num { text-align: right; }
             <h2 id="rulesTitle">How to play Pen Pals</h2>
             <button class="close-x" data-close aria-label="Close">✕</button>
         </div>
-        <p>Build fences across the farm to divide it into pens. Pens that contain a water bucket score points for the animals inside. The game lasts 12 turns.</p>
+        <p>Create enclosures to secure and feed your farm animals. The game uses two dice and lasts 12 turns. Each turn has two steps: choose a fence segment, then place it.</p>
 
-        <h3>Setup</h3>
-        <p>The farm has 6 columns and 7 rows. Each row gets one bucket, numbered 1 to 7 from top to bottom. A die roll for each row places its bucket in one of two marked squares (one for an even roll, one for an odd roll). The app does this for you.</p>
+        <h3>Board setup: water buckets</h3>
+        <p>Each row of the farm has two blank squares marked E (Even) and O (Odd). For each row, starting from the top, roll a die. The bucket goes in the E square on an even roll and in the O square on an odd roll. Buckets are numbered 1 to 7. The app does this for you.</p>
 
-        <h3>Each turn</h3>
+        <h3>Step one: choose a fence segment</h3>
         <ol>
-            <li><strong>Roll two dice.</strong> One die picks a number from 1 to 6 on the fence chart. The other die's odd or even value picks the Odd or Even piece for that number. Each roll gives two combinations, and each combination has an A piece and a B piece.</li>
-            <li><strong>Doubles:</strong> you may change one die to any number.</li>
-            <li><strong>Draw the piece.</strong> The red post on the piece goes on the post you tap. Pieces cannot be rotated. The fence must stay on the board, must not overlap a fence that is already drawn, and must touch an existing fence. The outer fence counts.</li>
-            <li><strong>Mark it used.</strong> When you use a piece numbered 2 to 6, that piece and its partner of the other parity are both used up. For example, using 4A Odd also uses up 4A Even.</li>
+            <li>Roll both dice. If both dice show the same number, you may turn one die to any number.</li>
+            <li>Pick one die to indicate a column number in the fence chart. The other die picks the row, Odd or Even. Each number has two columns (A and B), so a roll of 3 and 4 gives four options: 3A or 3B Even, and 4A or 4B Odd.</li>
+            <li>A column that has been crossed out cannot be used again.</li>
+            <li>If both columns for one die are crossed out, you must use the other die for the column and this die for the row.</li>
+            <li>If all columns for both dice are crossed out, the roll is wild. You may turn both dice to any number, so you may choose any piece in an unused column.</li>
         </ol>
 
-        <h3>Alternate pieces (number 1)</h3>
-        <p>Instead of a piece from your roll, you may use any number 1 piece (1A or 1B, Odd or Even). These are column 1 on the printed chart. They are never used up. When you use one, you must cross off one fence type of your choice, which removes both its Odd and Even pieces.</p>
+        <h3>Step two: place a fence</h3>
+        <ol>
+            <li>Draw the chosen segment on the board. It may not be rotated or flipped.</li>
+            <li>On the first turn, the fence must start from a point on the outside wall.</li>
+            <li>On later turns, some part of the new fence must connect to a fence you have already drawn. You may branch off from any point of a drawn fence.</li>
+            <li>No fence part may overlap the outside wall or another fence, and a new fence may not cross over an existing fence.</li>
+            <li>After placing the fence, cross out the entire column that contains the segment. That column and both its segments cannot be used again.</li>
+        </ol>
 
-        <h3>When your roll has no pieces left</h3>
-        <p>If every piece that matches your roll is used or crossed off, you may use any piece that is still available.</p>
+        <h3>Special rule</h3>
+        <p>Instead of using the dice, you may draw one of the two segments in the first column of the fence chart (1A Odd or 1A Even), even if that column has already been used. If you do, you must cross off any unused column, so that after 12 turns all 12 columns are crossed off.</p>
 
         <h3>Scoring</h3>
         <table class="simple">
             <tr><th>Pen</th><th>Score</th></tr>
             <tr><td>No bucket</td><td>0 points</td></tr>
-            <tr><td>Two or more buckets</td><td>1 point per animal</td></tr>
-            <tr><td>One bucket</td><td>The higher of the two scores below</td></tr>
+            <tr><td>Two or more buckets</td><td>1 point per animal. The score goes in one bucket's space and the other buckets score 0.</td></tr>
+            <tr><td>One bucket</td><td>Score either Same or Different, not both. The app picks the higher one.</td></tr>
         </table>
+        <p>An area is a group of squares completely enclosed by fences and the outside wall.</p>
         <table class="simple">
-            <tr><th>Most animals of one type</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4+</th></tr>
-            <tr><td>Same-type score</td><td class="num">2</td><td class="num">4</td><td class="num">8</td><td class="num">15</td></tr>
+            <tr><th>Animals of one chosen type</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4+</th></tr>
+            <tr><td>Same score</td><td class="num">2</td><td class="num">4</td><td class="num">8</td><td class="num">15</td></tr>
             <tr><th>Different animal types</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th></tr>
-            <tr><td>Variety score</td><td class="num">1</td><td class="num">3</td><td class="num">6</td><td class="num">10</td></tr>
+            <tr><td>Different score</td><td class="num">1</td><td class="num">3</td><td class="num">6</td><td class="num">10</td></tr>
         </table>
 
         <h3>Titles</h3>
+        <p>These titles come from the earlier version of this app.</p>
         <table class="simple">
             <tr><th>Score</th><th>Title</th></tr>
             <tr><td>55 or more</td><td>Farmer</td></tr>
@@ -431,7 +443,7 @@ table.simple td.num, table.simple th.num { text-align: right; }
 
         <h3>Using this app</h3>
         <ul>
-            <li>Select a piece, then tap a green post on the board. Tap the same post again, or press <strong>Place fence</strong>, to confirm. With a mouse, one click places the piece.</li>
+            <li>Select a piece, then tap a green post on the board. Green posts show every legal position. Tap the same post again, or press <strong>Place fence</strong>, to confirm. With a mouse, one click places the piece.</li>
             <li>Press <strong>Score</strong> or <strong>Show pens</strong> to see your pens and their current scores.</li>
             <li><strong>Undo</strong> reverses your last action. Dice rolls are fixed at the start of the game, so undo does not change them.</li>
             <li>Your game is saved on this device.</li>
@@ -440,17 +452,17 @@ table.simple td.num, table.simple th.num { text-align: right; }
     </div>
 </div>
 
-<!-- Cross off a fence type -->
+<!-- Cross off a column (special rule) -->
 <div class="modal" id="elimModal" role="dialog" aria-modal="true" aria-labelledby="elimTitle">
     <div class="sheet">
         <div class="sheet-head">
-            <h2 id="elimTitle">Cross off one fence type</h2>
+            <h2 id="elimTitle">Cross off an unused column</h2>
         </div>
-        <p>You used an alternate number 1 piece. Choose one fence type to cross off. Both its Odd and Even pieces will be unavailable for the rest of the game.</p>
+        <p>You used the special rule. Choose any unused column to cross off. Both its Odd and Even segments cannot be used for the rest of the game.</p>
         <div class="elim-grid" id="elimGrid"></div>
         <div class="btn-row">
             <button class="btn secondary" id="elimUndo">Undo placement</button>
-            <button class="btn danger" id="elimConfirm" disabled>Choose a type</button>
+            <button class="btn danger" id="elimConfirm" disabled>Choose a column</button>
         </div>
     </div>
 </div>
@@ -518,10 +530,11 @@ function rotate180(shape) {
     return shape.map(([[r1, c1], [r2, c2]]) => [[-r1, -c1], [-r2, -c2]]);
 }
 
-// FENCE_CHART[parity][dieValue][variant] -> list of segments [[r1,c1],[r2,c2]] relative to the anchor post (0,0)
+// FENCE_CHART[parity][dieValue][variant] -> list of segments [[r1,c1],[r2,c2]] relative to the anchor post (0,0).
+// The chart has 12 columns (1A, 1B ... 6A, 6B); each column has an Odd piece and an Even piece.
 const FENCE_CHART = {
     Odd: {
-        1: { A: rotate180([[[0, 0], [0, 1]]]), B: [[[0, 0], [1, 0]]] },
+        1: { A: [[[0, 0], [1, 0]]], B: rotate180([[[0, 0], [0, 1]]]) },
         2: { A: [[[0, 0], [1, 0]], [[1, 0], [2, 0]]], B: [[[0, 0], [1, 0]], [[1, 0], [2, 0]]] },
         3: { A: [[[0, 0], [0, 1]], [[0, 0], [-1, 0]]], B: [[[0, 0], [0, -1]], [[0, 0], [-1, 0]]] },
         4: { A: [[[0, 0], [0, 1]], [[0, 1], [-1, 1]], [[0, 1], [1, 1]]], B: [[[0, 0], [0, -1]], [[0, -1], [-1, -1]], [[0, -1], [1, -1]]] },
@@ -529,7 +542,7 @@ const FENCE_CHART = {
         6: { A: [[[0, 0], [1, 0]], [[1, 0], [2, 0]], [[2, 0], [2, -1]]], B: [[[0, 0], [1, 0]], [[1, 0], [2, 0]], [[2, 0], [2, 1]]] },
     },
     Even: {
-        1: { A: rotate180([[[0, 0], [1, 0]]]), B: [[[0, 0], [0, 1]]] },
+        1: { A: [[[0, 0], [0, 1]]], B: rotate180([[[0, 0], [1, 0]]]) },
         2: { A: [[[0, 0], [0, 1]], [[0, 1], [0, 2]]], B: [[[0, 0], [0, 1]], [[0, 1], [0, 2]]] },
         3: { A: [[[0, 0], [0, 1]], [[0, 0], [1, 0]]], B: [[[0, 0], [0, -1]], [[0, 0], [1, 0]]] },
         4: { A: [[[0, 0], [1, 0]], [[1, 0], [1, -1]], [[1, 0], [1, 1]]], B: [[[0, 0], [-1, 0]], [[-1, 0], [-1, -1]], [[-1, 0], [-1, 1]]] },
@@ -569,20 +582,56 @@ function translate(shape, [r, c]) {
     return shape.map(([[a, b], [d, e]]) => [[r + a, c + b], [r + d, c + e]]);
 }
 
+// Direction of travel from point a to the neighbouring point b: U, D, L or R
+function dirFrom([r1, c1], [r2, c2]) {
+    if (r2 < r1) return 'U';
+    if (r2 > r1) return 'D';
+    return c2 < c1 ? 'L' : 'R';
+}
+
+// Collects every point a set of segments uses, with the directions the fence leaves that point in.
+function pointDirs(segList, into = new Map()) {
+    for (const [a, b] of segList) {
+        for (const [p, q] of [[a, b], [b, a]]) {
+            const k = p.join(',');
+            if (!into.has(k)) into.set(k, new Set());
+            into.get(k).add(dirFrom(p, q));
+        }
+    }
+    return into;
+}
+
 function fenceState() {
-    const segs = new Set(), pts = new Set();
-    const add = s => { segs.add(segKey(s)); pts.add(s[0].join(',')); pts.add(s[1].join(',')); };
-    BOUNDARY.forEach(add);
-    game.placed.forEach(p => p.segs.forEach(add));
-    return { segs, pts };
+    const segs = new Set();
+    BOUNDARY.forEach(s => segs.add(segKey(s)));
+    const drawn = game.placed.flatMap(p => p.segs);
+    drawn.forEach(s => segs.add(segKey(s)));
+    const wallPts = new Set(pointDirs(BOUNDARY).keys());
+    const drawnPts = new Set(pointDirs(drawn).keys());
+    const dirs = pointDirs(drawn, pointDirs(BOUNDARY));
+    return { segs, wallPts, drawnPts, dirs, firstFence: drawn.length === 0 };
 }
 
 function checkPlacement(segs, fs) {
     for (const s of segs) for (const [r, c] of s) {
         if (r < 0 || r > ROWS || c < 0 || c > COLS) return { ok: false, reason: 'That position puts part of the fence off the board.' };
     }
-    if (segs.some(s => fs.segs.has(segKey(s)))) return { ok: false, reason: 'That position overlaps a fence that is already drawn.' };
-    if (!segs.some(s => s.some(p => fs.pts.has(p.join(','))))) return { ok: false, reason: 'A new fence must touch an existing fence.' };
+    if (segs.some(s => fs.segs.has(segKey(s)))) return { ok: false, reason: 'No part of a fence may overlap the outside wall or another fence.' };
+    // A fence may branch off an existing fence but may not cross over it.
+    for (const [k, nd] of pointDirs(segs)) {
+        const ed = fs.dirs.get(k);
+        if (!ed || nd.size !== 2) continue;
+        const straightV = nd.has('U') && nd.has('D'), straightH = nd.has('L') && nd.has('R');
+        if ((straightV && ed.has('L') && ed.has('R')) || (straightH && ed.has('U') && ed.has('D'))) {
+            return { ok: false, reason: 'A fence may not cross over an existing fence.' };
+        }
+    }
+    const pts = segs.flatMap(s => s.map(p => p.join(',')));
+    if (fs.firstFence) {
+        if (!pts.some(k => fs.wallPts.has(k))) return { ok: false, reason: 'The first fence must start from a point on the outside wall.' };
+    } else if (!pts.some(k => fs.drawnPts.has(k))) {
+        return { ok: false, reason: 'A new fence must connect to a fence you have already drawn.' };
+    }
     return { ok: true };
 }
 
@@ -595,7 +644,8 @@ function validAnchors(key, fs) {
 }
 
 // ================= Game state =================
-const SAVE_KEY = 'penpals.save.v2';
+const SAVE_KEY = 'penpals.save.v3';
+const ALT_KEYS = ['1-Odd-A', '1-Even-A']; // the two segments in the first column of the chart
 let game = null;
 let history = [];
 const ui = { pending: null, hover: null, showPens: false, anim: null, pointer: window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse', elimChoice: null, lastTurnShown: 0 };
@@ -605,7 +655,7 @@ const d6 = () => Math.floor(Math.random() * 6) + 1;
 function newGame() {
     const buckets = BUCKET_E_O_LOCATIONS.map(([e, o], r) => [r, d6() % 2 === 0 ? e : o]);
     const rolls = Array.from({ length: TURNS }, () => [d6(), d6()]);
-    game = { v: 2, buckets, rolls, turn: 1, placed: [], status: {}, override: null, phase: 'play', selected: null };
+    game = { v: 3, buckets, rolls, turn: 1, placed: [], status: {}, override: null, phase: 'play', selected: null, selectedSrc: null };
     history = [];
     resetTransient();
     ui.lastTurnShown = 0;
@@ -649,21 +699,28 @@ function options() {
             if (avail(key) && !roll.includes(key)) roll.push(key);
         }
     }
-    if (roll.length) {
-        // Alternate row 1 pieces are always available as an alternative to the roll.
-        return { mode: 'dice', roll, alt: ALL_KEYS.filter(k => parseKey(k).col === 1 && !roll.includes(k)) };
-    }
-    return { mode: 'any', roll: ALL_KEYS.filter(avail), alt: [] };
+    // Special rule: instead of the roll, either segment of the first column may be drawn, even if that column is used.
+    if (roll.length) return { mode: 'dice', roll, alt: ALT_KEYS };
+    // Both numbers' columns are used: both dice are wild, so any piece in an unused column may be chosen.
+    return { mode: 'any', roll: ALL_KEYS.filter(avail), alt: ALT_KEYS };
 }
 
-function selectable() { const o = options(); return [...o.roll, ...o.alt]; }
+function selectable() { const o = options(); return [...new Set([...o.roll, ...o.alt])]; }
+
+// Where a piece comes from when it is picked on the chart: the roll if possible, otherwise the special rule.
+function sourceFor(key) {
+    const o = options();
+    if (o.roll.includes(key)) return 'roll';
+    if (o.alt.includes(key)) return 'alt';
+    return null;
+}
 
 function autoSelect() {
     if (game.phase !== 'play') { game.selected = null; return; }
     const fs = fenceState();
     const o = options();
-    // Prefer a regular piece; number 1 pieces cost a cross-off, so the player must choose them deliberately.
-    game.selected = o.roll.find(k => parseKey(k).col !== 1 && validAnchors(k, fs).length) || null;
+    game.selected = o.roll.find(k => validAnchors(k, fs).length) || null;
+    game.selectedSrc = game.selected ? 'roll' : null;
 }
 
 function anyLegalMove() {
@@ -682,19 +739,19 @@ function placeAt(anchor) {
     game.placed.push({ key, segs, turn: game.turn });
     ui.anim = { index: game.placed.length - 1, t0: performance.now() };
     ui.pending = null; ui.hover = null;
-    const { col, par, v } = parseKey(key);
+    const { col, v } = parseKey(key);
 
-    if (col !== 1) {
-        game.status[key] = 'used';
-        const other = pieceKey(col, par === 'Odd' ? 'Even' : 'Odd', v);
-        if (!(other in game.status)) game.status[other] = 'used';
-        toast(`${col}${v} placed. ${col}${v} Odd and Even are now used.`, 'good');
+    if (game.selectedSrc !== 'alt') {
+        // Cross out the entire column that contains the piece.
+        for (const p of PARITIES) game.status[pieceKey(col, p, v)] = 'used';
+        toast(`Fence placed. Column ${col}${v} is crossed out.`, 'good');
         advanceTurn();
     } else {
         game.phase = 'eliminate';
         game.selected = null;
+        game.selectedSrc = null;
         if (!eliminableTypes().length) {
-            toast('No fence types are left to cross off.', 'warn');
+            toast('No columns are left to cross off.', 'warn');
             game.phase = 'play';
             advanceTurn();
         } else {
@@ -714,6 +771,7 @@ function advanceTurn() {
     game.turn++;
     game.override = null;
     game.selected = null;
+    game.selectedSrc = null;
     if (game.turn > TURNS) {
         game.phase = 'over';
         render();
@@ -740,8 +798,9 @@ function eliminate(typeKey) {
         const key = pieceKey(+c, p, v);
         if (!(key in game.status)) game.status[key] = 'elim';
     }
+    ui.elimChoice = null;
     closeModal('elimModal');
-    toast(`${c}${v} crossed off.`, 'good');
+    toast(`Column ${c}${v} is crossed off.`, 'good');
     advanceTurn();
 }
 
@@ -912,7 +971,7 @@ function renderRoll() {
         const combos = [...new Set([`${d1} · ${parityOf(d2)}`, `${d2} · ${parityOf(d1)}`])];
         rollText.innerHTML = `<strong>You rolled ${d1} and ${d2}.</strong><br>${combos.map(c => `<span class="chip">${c}</span>`).join('')}`;
     } else {
-        rollText.innerHTML = `<strong>You rolled ${d1} and ${d2}.</strong><br>Every piece for this roll is used, so you may take any piece that is still available.`;
+        rollText.innerHTML = `<strong>You rolled ${d1} and ${d2}. Wild roll.</strong><br>All columns for both numbers are crossed out, so you may turn both dice to any number. Choose any piece in an unused column.`;
     }
 
     if (isDoublesRoll() && game.phase === 'play') {
@@ -932,27 +991,21 @@ function renderRoll() {
     const card = (key, kind) => {
         const { col, par, v } = parseKey(key);
         const room = validAnchors(key, fs).length > 0;
-        const sel = game.selected === key;
-        return `<button class="piece ${kind}${sel ? ' selected' : ''}${room ? '' : ' noroom'}" data-key="${key}" aria-pressed="${sel}"
+        const sel = game.selected === key && game.selectedSrc === kind;
+        return `<button class="piece ${kind}${sel ? ' selected' : ''}${room ? '' : ' noroom'}" data-key="${key}" data-src="${kind}" aria-pressed="${sel}"
             aria-label="Fence ${col}${v} ${par}${room ? '' : ', no space on the board'}">${shapeSVG(shapeOf(key))}
             <span class="pl"><b>${col}${v}</b> ${par.toLowerCase()}</span>${room ? '' : '<span class="nr">no space</span>'}</button>`;
     };
 
     let h = '';
     if (game.phase === 'eliminate') {
-        h = `<p class="empty-note">Cross off a fence type to finish this turn.</p>
-             <div class="btn-row"><button class="btn danger" data-action="elim">Choose a type to cross off</button></div>`;
-    } else if (o.mode === 'dice') {
-        // Number 1 pieces always cost a cross-off, so they are grouped as alternates even when the roll matches them.
-        const regular = o.roll.filter(k => parseKey(k).col !== 1);
-        const ones = ALL_KEYS.filter(k => parseKey(k).col === 1 && (o.roll.includes(k) || o.alt.includes(k)));
-        h += `<div class="group-label">From your roll</div>`;
-        h += regular.length ? `<div class="tray">${regular.map(k => card(k, 'roll')).join('')}</div>`
-            : `<p class="empty-note">Your roll matches only number 1 pieces. Choose one below.</p>`;
-        h += `<div class="group-label">Alternate <small>Using one costs a cross-off</small></div>`;
-        h += `<div class="tray">${ones.map(k => card(k, 'alt')).join('')}</div>`;
+        h = `<p class="empty-note">Cross off an unused column to finish this turn.</p>
+             <div class="btn-row"><button class="btn danger" data-action="elim">Choose a column to cross off</button></div>`;
     } else {
-        h += `<div class="group-label">Any available piece</div><div class="tray">${o.roll.map(k => card(k, parseKey(k).col === 1 ? 'alt' : 'roll')).join('')}</div>`;
+        h += `<div class="group-label">${o.mode === 'dice' ? 'From your roll' : 'Any unused column'} <small>Crosses out its column</small></div>`;
+        h += `<div class="tray">${o.roll.map(k => card(k, 'roll')).join('')}</div>`;
+        h += `<div class="group-label">Special rule <small>First column, then cross off any column</small></div>`;
+        h += `<div class="tray">${o.alt.map(k => card(k, 'alt')).join('')}</div>`;
     }
     choices.innerHTML = h;
 }
@@ -962,23 +1015,30 @@ function renderChart() {
     const play = game.phase === 'play';
     const o = play ? options() : { roll: [], alt: [], mode: 'dice' };
     const dice = game.phase === 'over' ? [] : currentDice();
-    let h = `<div class="ch"></div><div class="ch span2">Odd</div><div class="ch span2">Even</div>
-             <div class="ch"></div><div class="ch">A</div><div class="ch">B</div><div class="ch">A</div><div class="ch">B</div>`;
-    for (let c = 1; c <= 6; c++) {
-        h += `<div class="rl${dice.includes(c) ? ' hot' : ''}">${dieHTML(c, 'mini')}</div>`;
-        for (const p of PARITIES) for (const v of VARIANTS) {
-            const key = pieceKey(c, p, v);
-            const st = game.status[key];
-            const isRoll = o.roll.includes(key), isAlt = o.alt.includes(key);
-            const cls = ['cell'];
-            if (st === 'used') cls.push('used');
-            if (st === 'elim') cls.push('elim');
-            if (isRoll) cls.push(c === 1 ? 'altpick' : 'pick');
-            if (isAlt) cls.push('altpick');
-            if (!isRoll && !isAlt && !st) cls.push('dim');
-            if (game.selected === key) cls.push('sel');
-            const state = st === 'used' ? ', used' : st === 'elim' ? ', crossed off' : '';
-            h += `<button class="${cls.join(' ')}" data-key="${key}" aria-label="Fence ${c}${v} ${p}${state}">${shapeSVG(shapeOf(key))}</button>`;
+    let h = '';
+    for (const block of [[1, 2, 3], [4, 5, 6]]) {
+        const cols = block.flatMap(c => VARIANTS.map(v => [c, v]));
+        h += '<div class="rlab"></div>';
+        for (const [c, v] of cols) {
+            const st = game.status[pieceKey(c, 'Odd', v)];
+            h += `<div class="ch${dice.includes(c) ? ' hot' : ''}${st ? ' gone' : ''}">${dieHTML(c, 'mini')}<span>${c}${v}</span></div>`;
+        }
+        for (const p of PARITIES) {
+            h += `<div class="rlab">${p}</div>`;
+            for (const [c, v] of cols) {
+                const key = pieceKey(c, p, v);
+                const st = game.status[key];
+                const isRoll = o.roll.includes(key), isAlt = o.alt.includes(key);
+                const cls = ['cell'];
+                if (st === 'used') cls.push('used');
+                if (st === 'elim') cls.push('elim');
+                if (isRoll) cls.push('pick');
+                else if (isAlt) cls.push('altpick');
+                if (!isRoll && !isAlt && !st) cls.push('dim');
+                if (game.selected === key) cls.push('sel');
+                const state = st === 'used' ? ', used' : st === 'elim' ? ', crossed off' : '';
+                h += `<button class="${cls.join(' ')}" data-key="${key}" aria-label="Fence ${c}${v} ${p}${state}">${shapeSVG(shapeOf(key))}</button>`;
+            }
         }
     }
     chart.innerHTML = h;
@@ -999,7 +1059,7 @@ function renderActionBar() {
         return;
     }
     if (game.phase === 'eliminate') {
-        status.innerHTML = `Cross off a fence type<small>This finishes turn ${game.turn}.</small>`;
+        status.innerHTML = `Cross off an unused column<small>This finishes turn ${game.turn}.</small>`;
         main.textContent = 'Choose'; main.disabled = false; main.dataset.mode = 'elim';
         return;
     }
@@ -1011,7 +1071,7 @@ function renderActionBar() {
     main.textContent = 'Place fence'; main.dataset.mode = 'place';
     const sel = game.selected;
     if (!sel) {
-        status.innerHTML = `Choose a fence piece<small>Green pieces match your roll. Blue pieces are alternates.</small>`;
+        status.innerHTML = `Choose a fence piece<small>Green pieces match your roll. Blue pieces use the special rule.</small>`;
         main.disabled = true;
     } else if (ui.pending) {
         const { col, v } = parseKey(sel);
@@ -1269,13 +1329,15 @@ document.addEventListener('click', e => {
     if (pieceBtn) {
         if (game.phase !== 'play') return;
         const key = pieceBtn.dataset.key;
-        if (!selectable().includes(key)) {
+        const src = pieceBtn.dataset.src || sourceFor(key);
+        if (!src || !selectable().includes(key)) {
             const st = game.status[key];
-            toast(st ? `${parseKey(key).col}${parseKey(key).v} ${parseKey(key).par.toLowerCase()} is ${st === 'used' ? 'used' : 'crossed off'}.` : 'That piece does not match your roll.', 'warn');
+            toast(st ? `Column ${parseKey(key).col}${parseKey(key).v} is crossed out.` : 'That piece does not match your roll.', 'warn');
             return;
         }
         if (!validAnchors(key, fenceState()).length) { toast('That piece does not fit anywhere on the board right now.', 'warn'); return; }
         game.selected = key;
+        game.selectedSrc = src;
         ui.pending = null;
         render();
         if (pieceBtn.classList.contains('piece') && ui.pointer !== 'mouse' && window.innerWidth < 900) {
@@ -1349,6 +1411,7 @@ function requestNewGame() {
 function openElim() {
     if (game.phase !== 'eliminate') return;
     const allowed = new Set(eliminableTypes());
+    if (ui.elimChoice && !allowed.has(ui.elimChoice)) ui.elimChoice = null;
     let h = '';
     for (let c = 1; c <= 6; c++) for (const v of VARIANTS) {
         const t = `${c}-${v}`;
@@ -1357,7 +1420,7 @@ function openElim() {
             const key = pieceKey(c, p, v);
             return `<span class="${game.status[key] ? 'x' : ''}" style="--x:${game.status[key] === 'elim' ? 'var(--red)' : '#6f6656'}">${shapeSVG(shapeOf(key))}</span>`;
         }).join('');
-        h += `<button class="eb" data-elim="${t}" ${ok ? '' : 'disabled'} aria-pressed="${ui.elimChoice === t}" aria-label="Cross off ${c}${v}${ok ? '' : ', already gone'}">
+        h += `<button class="eb" data-elim="${t}" ${ok ? '' : 'disabled'} aria-pressed="${ui.elimChoice === t}" aria-label="Cross off column ${c}${v}${ok ? '' : ', already crossed out'}">
                 <b>${c}${v}</b><div class="pair">${pair}</div><small>odd · even</small></button>`;
     }
     $('#elimGrid').innerHTML = h;
@@ -1367,7 +1430,7 @@ function openElim() {
         conf.disabled = false; conf.textContent = `Cross off ${c}${v}`;
     } else {
         ui.elimChoice = null;
-        conf.disabled = true; conf.textContent = 'Choose a type';
+        conf.disabled = true; conf.textContent = 'Choose a column';
     }
     openModal('elimModal');
 }
@@ -1410,7 +1473,7 @@ function save() {
 function load() {
     try {
         const d = JSON.parse(localStorage.getItem(SAVE_KEY));
-        if (d && d.game && d.game.v === 2 && Array.isArray(d.game.rolls) && d.game.rolls.length === TURNS) {
+        if (d && d.game && d.game.v === 3 && Array.isArray(d.game.rolls) && d.game.rolls.length === TURNS) {
             game = d.game;
             history = Array.isArray(d.history) ? d.history : [];
             return true;
@@ -1433,6 +1496,11 @@ if (window.matchMedia('(min-width: 900px)').matches) $('#chartCard').open = true
 sizeBoard();
 if (load()) {
     ui.lastTurnShown = game.turn;
+    if (game.phase === 'play') {
+        const o = options();
+        const ok = game.selected && ((game.selectedSrc === 'roll' && o.roll.includes(game.selected)) || (game.selectedSrc === 'alt' && o.alt.includes(game.selected)));
+        if (!ok) autoSelect();
+    }
     render();
     if (game.phase === 'eliminate') openElim();
 } else {
